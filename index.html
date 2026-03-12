@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypingKH — Learn to Type</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@300;400;500;600;700&family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#323437;--sub-bg:#2c2e31;--card:#3a3c3f;--card2:#404347;
+  --main:#e2b714;--main2:#c9a312;--caret:#e2b714;
+  --text:#d1d0c5;--sub:#646669;--muted:#4a4c4f;
+  --error:#ca4754;--correct:#d1d0c5;--correct-sub:#4ade80;
+  --border:rgba(255,255,255,0.06);
+  --font:'Roboto Mono','Noto Sans Khmer',monospace;
+  --font-ui:'DM Sans','Noto Sans Khmer',sans-serif;
+  --font-kh:'Noto Sans Khmer',sans-serif;
+  --r:8px;--r2:12px;
+  --trans:.18s ease;
+}
+body.light{
+  --bg:#f0eeea;--sub-bg:#e6e3de;--card:#fff;--card2:#f5f3ef;
+  --text:#2c2e31;--sub:#888580;--muted:#bbb8b2;
+  --border:rgba(0,0,0,0.08);--main:#c9940a;--main2:#a87c08;
+  --correct:#333;--error:#c0392b;
+}
+html,body{height:100%;-webkit-font-smoothing:antialiased;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-ui);display:flex;flex-direction:column;min-height:100vh;transition:background .25s,color .25s;}
+
+/* ─── HEADER ─── */
+#hdr{display:flex;align-items:center;gap:0;padding:0 20px;height:54px;border-bottom:1px solid var(--border);flex-shrink:0;position:sticky;top:0;z-index:100;background:var(--bg);transition:background .25s;}
+.logo{font-family:var(--font);font-size:1.35rem;font-weight:700;color:var(--main);letter-spacing:-.03em;margin-right:auto;}
+.nav-tabs{display:flex;gap:2px;}
+.nav-tab{background:none;border:none;color:var(--sub);cursor:pointer;padding:6px 14px;border-radius:var(--r);font-family:var(--font-ui);font-size:.82rem;font-weight:500;transition:color var(--trans),background var(--trans);display:flex;align-items:center;gap:5px;}
+.nav-tab:hover{color:var(--text);}
+.nav-tab.active{color:var(--main);background:rgba(226,183,20,.08);}
+.hdr-btns{display:flex;gap:4px;margin-left:12px;}
+.hbtn{background:none;border:none;color:var(--sub);cursor:pointer;width:34px;height:34px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;transition:color var(--trans),background var(--trans);}
+.hbtn:hover{color:var(--text);background:var(--sub-bg);}
+.hbtn svg{width:16px;height:16px;fill:currentColor;}
+
+/* ─── PAGES ─── */
+.page{display:none;flex:1;width:100%;}
+.page.active{display:flex;flex-direction:column;}
+
+/* ─── TYPING PAGE ─── */
+#page-typing{align-items:center;padding:clamp(12px,3vw,28px) clamp(12px,3vw,24px);}
+#typing-inner{width:100%;max-width:920px;display:flex;flex-direction:column;gap:16px;}
+
+/* toolbar */
+#tbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;row-gap:6px;}
+.tb-sep{width:1px;height:16px;background:var(--sub);opacity:.2;margin:0 6px;}
+.tb-grp{display:flex;gap:2px;}
+.tbb{background:none;border:none;color:var(--sub);cursor:pointer;padding:5px 11px;border-radius:var(--r);font-size:.8rem;font-family:var(--font-ui);font-weight:500;transition:color var(--trans),background var(--trans);white-space:nowrap;display:flex;align-items:center;gap:4px;}
+.tbb:hover{color:var(--text);}
+.tbb.active{color:var(--main);background:rgba(226,183,20,.08);}
+
+/* live stats */
+#ls{display:flex;gap:24px;align-items:baseline;min-height:2.4rem;transition:opacity .2s;}
+#ls.hidden{opacity:0;pointer-events:none;}
+.lsv{font-size:1.55rem;font-weight:400;color:var(--main);font-family:var(--font);line-height:1;}
+.lsl{font-size:.62rem;color:var(--sub);letter-spacing:.07em;text-transform:uppercase;margin-top:2px;}
+
+/* words */
+#tsec{position:relative;width:100%;}
+#wwrap{position:relative;overflow:hidden;height:calc(var(--lh,2.4rem)*3);cursor:text;}
+#words{font-size:clamp(.95rem,1.8vw,1.25rem);line-height:2.4rem;color:var(--sub);white-space:nowrap;display:flex;flex-wrap:wrap;gap:0;transition:margin-top .22s ease;user-select:none;}
+#words.kh{font-family:var(--font-kh);font-size:clamp(1rem,2vw,1.35rem);line-height:3rem;}
+.word{display:inline-flex;position:relative;margin:0 4px;}
+#words.kh .word{margin:0 7px;}
+.letter{color:var(--sub);transition:color .05s;}
+.letter.correct{color:var(--correct);}
+.letter.incorrect{color:var(--error);}
+.letter.extra{color:var(--error);text-decoration:underline wavy;opacity:.7;}
+.word.err-word::after{content:'';position:absolute;bottom:2px;left:0;right:0;height:2px;background:var(--error);opacity:.4;border-radius:1px;}
+#cr{position:absolute;width:2px;background:var(--caret);border-radius:2px;top:0;left:0;pointer-events:none;box-shadow:0 0 8px var(--caret);transition:left .06s ease,top .1s ease;will-change:left,top;}
+#cr.blink{animation:cblink 1s step-end infinite;}
+@keyframes cblink{0%,100%{opacity:1}50%{opacity:0}}
+#tsec::before,#tsec::after{content:'';position:absolute;left:0;right:0;height:18px;pointer-events:none;z-index:2;}
+#tsec::before{top:0;background:linear-gradient(to bottom,var(--bg),transparent);}
+#tsec::after{bottom:0;background:linear-gradient(to top,var(--bg),transparent);}
+#real-inp{position:absolute;opacity:0;pointer-events:none;width:0;height:0;}
+#ovr{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:.88rem;color:var(--sub);gap:8px;z-index:5;pointer-events:none;}
+#ovr.show{display:flex;}
+
+/* bottom bar */
+#bbar{display:flex;align-items:center;justify-content:center;gap:14px;min-height:2.4rem;}
+.ibtn{background:none;border:none;color:var(--sub);cursor:pointer;padding:5px 10px;border-radius:var(--r);font-family:var(--font-ui);font-size:.8rem;transition:color var(--trans);display:flex;align-items:center;gap:5px;}
+.ibtn:hover{color:var(--main);}
+.ibtn svg{width:16px;height:16px;fill:currentColor;}
+.khint{font-size:.7rem;color:var(--sub);display:flex;align-items:center;gap:5px;}
+.kbd{display:inline-flex;align-items:center;padding:1px 5px;background:var(--sub-bg);border:1px solid rgba(255,255,255,.08);border-radius:3px;font-size:.66rem;color:var(--sub);font-family:var(--font);}
+body.light .kbd{border-color:rgba(0,0,0,.1);}
+
+/* ─── RESULTS ─── */
+#results{display:none;width:100%;animation:fup .35s ease;}
+#results.show{display:block;}
+@keyframes fup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.res-top{display:flex;gap:clamp(1.2rem,4vw,3.5rem);align-items:flex-end;flex-wrap:wrap;margin-bottom:1.5rem;}
+.res-big .rl{font-size:.68rem;color:var(--main);letter-spacing:.1em;text-transform:uppercase;font-weight:600;}
+.res-big .rv{font-size:clamp(2.8rem,7vw,5rem);font-weight:300;color:var(--text);line-height:1;}
+.res-big .ru{font-size:.82rem;color:var(--sub);margin-top:2px;}
+.res-grid{display:grid;grid-template-columns:repeat(4,auto);gap:.4rem 1.8rem;align-items:start;}
+@media(max-width:500px){.res-grid{grid-template-columns:1fr 1fr}.res-top{gap:1.2rem}}
+.ri .rl{font-size:.62rem;color:var(--main);letter-spacing:.08em;text-transform:uppercase;}
+.ri .rv{font-size:1.4rem;font-weight:300;color:var(--text);line-height:1.2;}
+.ri .rs{font-size:.72rem;color:var(--sub);}
+#wpm-chart{width:100%;height:72px;margin-top:1rem;}
+.res-acts{display:flex;gap:8px;margin-top:1.2rem;}
+
+/* ─── LESSONS PAGE ─── */
+#page-lessons{padding:clamp(16px,3vw,32px) clamp(12px,3vw,24px);}
+.lessons-wrap{max-width:960px;margin:0 auto;width:100%;}
+.lessons-header{margin-bottom:24px;}
+.lessons-header h1{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:700;color:var(--text);margin-bottom:6px;}
+.lessons-header p{font-size:.88rem;color:var(--sub);}
+.lang-switch{display:flex;gap:6px;margin-bottom:20px;}
+.ls-pill{padding:5px 14px;border-radius:999px;border:1px solid var(--border);background:none;color:var(--sub);font-family:var(--font-ui);font-size:.8rem;cursor:pointer;transition:all var(--trans);}
+.ls-pill.active{background:var(--main);border-color:var(--main);color:#1a1a1a;font-weight:600;}
+.lesson-section{margin-bottom:28px;}
+.section-title{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.lessons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+.lesson-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;cursor:pointer;transition:all var(--trans);position:relative;overflow:hidden;}
+.lesson-card:hover{border-color:var(--main);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.2);}
+.lesson-card.locked{opacity:.45;cursor:not-allowed;}
+.lesson-card.locked:hover{transform:none;border-color:var(--border);box-shadow:none;}
+.lesson-card.completed{border-color:rgba(74,222,128,.25);}
+.lesson-card.completed::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#4ade80,#22d3ee);}
+.lc-icon{font-size:1.4rem;margin-bottom:8px;}
+.lc-title{font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:3px;}
+.lc-desc{font-size:.73rem;color:var(--sub);line-height:1.4;}
+.lc-meta{display:flex;align-items:center;justify-content:space-between;margin-top:8px;}
+.lc-badge{font-size:.62rem;padding:2px 7px;border-radius:999px;background:var(--sub-bg);color:var(--sub);font-weight:600;}
+.lc-badge.easy{background:rgba(74,222,128,.12);color:#4ade80;}
+.lc-badge.medium{background:rgba(226,183,20,.12);color:var(--main);}
+.lc-badge.hard{background:rgba(202,71,84,.12);color:#ca4754;}
+.lc-stars{color:var(--main);font-size:.7rem;letter-spacing:1px;}
+.lc-lock{position:absolute;top:10px;right:10px;font-size:.8rem;color:var(--sub);opacity:.5;}
+.progress-bar{height:3px;background:var(--sub-bg);border-radius:2px;margin-top:18px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--main),#4ade80);border-radius:2px;transition:width .5s ease;}
+.progress-label{display:flex;justify-content:space-between;font-size:.7rem;color:var(--sub);margin-top:5px;}
+
+/* ─── LESSON DETAIL PAGE ─── */
+#page-lesson-detail{padding:clamp(12px,3vw,28px) clamp(12px,3vw,24px);align-items:center;}
+.ld-wrap{max-width:820px;width:100%;display:flex;flex-direction:column;gap:18px;}
+.ld-header{display:flex;align-items:center;gap:12px;}
+.back-btn{background:none;border:none;color:var(--sub);cursor:pointer;display:flex;align-items:center;gap:5px;font-family:var(--font-ui);font-size:.83rem;transition:color var(--trans);padding:4px 8px;border-radius:var(--r);}
+.back-btn:hover{color:var(--text);}
+.ld-title{font-size:clamp(1.1rem,2.5vw,1.5rem);font-weight:700;color:var(--text);}
+.ld-subtitle{font-size:.82rem;color:var(--sub);}
+
+/* lesson steps */
+.step-indicator{display:flex;gap:6px;align-items:center;}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--sub-bg);transition:background .2s;}
+.step-dot.done{background:var(--main);}
+.step-dot.current{background:var(--main);box-shadow:0 0 0 3px rgba(226,183,20,.25);}
+
+/* lesson exercise */
+.lesson-exercise{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:clamp(16px,3vw,28px);}
+.ex-instruction{font-size:.82rem;color:var(--sub);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.ex-instruction strong{color:var(--main);}
+
+/* key highlight box */
+.key-highlight{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;}
+.kh-key{min-width:44px;height:44px;background:var(--card2);border:2px solid var(--border);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font);font-size:.95rem;font-weight:600;color:var(--text);transition:all .15s;padding:4px 8px;}
+.kh-key.highlight{border-color:var(--main);background:rgba(226,183,20,.12);color:var(--main);box-shadow:0 0 12px rgba(226,183,20,.2);}
+.kh-key.pressed{background:var(--main);border-color:var(--main);color:#1a1a1a;transform:scale(.94);}
+.kh-key sub{font-size:.55rem;color:var(--sub);}
+.kh-key.highlight sub{color:var(--main);}
+
+/* lesson typing area */
+.les-text-wrap{position:relative;padding:20px;background:var(--sub-bg);border-radius:var(--r);margin-bottom:16px;cursor:text;}
+.les-text{font-family:var(--font);font-size:clamp(1rem,2vw,1.3rem);line-height:2.2;letter-spacing:.04em;flex-wrap:wrap;display:flex;}
+.les-text.kh-text{font-family:var(--font-kh);font-size:clamp(1.05rem,2.2vw,1.4rem);line-height:2.8;}
+.les-char{color:var(--sub);transition:color .06s;}
+.les-char.correct{color:var(--correct-sub);}
+.les-char.incorrect{color:var(--error);}
+.les-char.current{color:var(--text);}
+#les-caret{position:absolute;width:2px;background:var(--caret);border-radius:2px;pointer-events:none;box-shadow:0 0 6px var(--caret);transition:left .06s ease,top .06s ease;}
+#les-caret.blink{animation:cblink 1s step-end infinite;}
+
+/* lesson stats mini */
+.les-mini-stats{display:flex;gap:16px;margin-bottom:12px;}
+.lms-item{display:flex;flex-direction:column;}
+.lms-val{font-size:1.1rem;font-weight:600;color:var(--main);font-family:var(--font);}
+.lms-lbl{font-size:.6rem;color:var(--sub);letter-spacing:.07em;text-transform:uppercase;}
+
+/* lesson complete */
+.les-complete{display:none;text-align:center;padding:28px 20px;animation:fup .3s ease;}
+.les-complete.show{display:flex;flex-direction:column;align-items:center;gap:12px;}
+.les-complete .big-star{font-size:3rem;animation:pop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.les-complete h2{font-size:1.5rem;font-weight:700;color:var(--text);}
+.les-complete p{color:var(--sub);font-size:.88rem;}
+.stars-row{display:flex;gap:4px;font-size:1.5rem;}
+
+/* ─── KEYBOARD DIAGRAM ─── */
+.kb-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:clamp(10px,2vw,20px);}
+.kb-label{font-size:.65rem;color:var(--sub);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.kb-label span{color:var(--main);}
+.keyboard{display:flex;flex-direction:column;gap:5px;align-items:center;}
+.kb-row{display:flex;gap:4px;align-items:center;}
+.key{min-width:32px;height:32px;background:var(--card2);border:1px solid var(--border);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-family:var(--font);color:var(--sub);position:relative;cursor:default;transition:all .1s;user-select:none;flex-shrink:0;}
+.key.wide-15{min-width:48px;}
+.key.wide-2{min-width:64px;}
+.key.wide-25{min-width:80px;}
+.key.space-key{min-width:260px;}
+@media(max-width:650px){
+  .key{min-width:26px;height:26px;font-size:.6rem;}
+  .key.wide-15{min-width:38px;}
+  .key.wide-2{min-width:52px;}
+  .key.wide-25{min-width:64px;}
+  .key.space-key{min-width:180px;}
+}
+@media(max-width:420px){
+  .key{min-width:22px;height:22px;font-size:.52rem;}
+  .key.wide-15{min-width:32px;}
+  .key.wide-2{min-width:44px;}
+  .key.wide-25{min-width:54px;}
+  .key.space-key{min-width:130px;}
+}
+.key.home-left{border-bottom:2px solid #4ade80;}
+.key.home-right{border-bottom:2px solid #60a5fa;}
+.key.lesson-key{background:rgba(226,183,20,.15);border-color:rgba(226,183,20,.4);color:var(--main);}
+.key.pressed-key{background:var(--main)!important;border-color:var(--main)!important;color:#1a1a1a!important;transform:scale(.9);}
+.key.finger-1{border-bottom:3px solid #f87171;}
+.key.finger-2{border-bottom:3px solid #fb923c;}
+.key.finger-3{border-bottom:3px solid #facc15;}
+.key.finger-4{border-bottom:3px solid #4ade80;}
+.key.finger-5{border-bottom:3px solid #4ade80;}
+.key.finger-6{border-bottom:3px solid #60a5fa;}
+.key.finger-7{border-bottom:3px solid #60a5fa;}
+.key.finger-8{border-bottom:3px solid #a78bfa;}
+.key.finger-9{border-bottom:3px solid #f472b6;}
+.key.finger-thumb{border-bottom:3px solid #94a3b8;}
+.kb-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+.kb-legend-item{display:flex;align-items:center;gap:4px;font-size:.62rem;color:var(--sub);}
+.kb-legend-dot{width:10px;height:3px;border-radius:2px;}
+
+/* ─── PROGRESS PAGE ─── */
+#page-progress{padding:clamp(16px,3vw,32px) clamp(12px,3vw,24px);}
+.prog-wrap{max-width:900px;margin:0 auto;width:100%;}
+.prog-header{margin-bottom:24px;}
+.prog-header h1{font-size:clamp(1.3rem,3vw,1.8rem);font-weight:700;color:var(--text);margin-bottom:4px;}
+.prog-header p{font-size:.85rem;color:var(--sub);}
+.stats-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:24px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px;}
+.sc-val{font-size:1.8rem;font-weight:300;color:var(--text);font-family:var(--font);line-height:1;}
+.sc-lbl{font-size:.65rem;color:var(--sub);letter-spacing:.07em;text-transform:uppercase;margin-top:4px;}
+.sc-sub{font-size:.72rem;color:var(--main);margin-top:2px;}
+.history-section{margin-bottom:24px;}
+.history-section h2{font-size:.85rem;font-weight:700;color:var(--sub);letter-spacing:.07em;text-transform:uppercase;margin-bottom:12px;}
+.history-list{display:flex;flex-direction:column;gap:6px;}
+.hist-item{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;display:flex;align-items:center;gap:12px;font-size:.82rem;}
+.hi-wpm{font-family:var(--font);font-size:1.1rem;font-weight:600;color:var(--main);min-width:52px;}
+.hi-acc{color:var(--sub);min-width:40px;}
+.hi-mode{color:var(--sub);flex:1;}
+.hi-time{color:var(--muted);font-size:.72rem;margin-left:auto;}
+.badge-section h2{font-size:.85rem;font-weight:700;color:var(--sub);letter-spacing:.07em;text-transform:uppercase;margin-bottom:12px;}
+.badges-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;}
+.badge-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px;text-align:center;opacity:.4;transition:opacity .2s;}
+.badge-card.earned{opacity:1;border-color:rgba(226,183,20,.3);}
+.badge-icon{font-size:1.8rem;margin-bottom:6px;}
+.badge-name{font-size:.76rem;font-weight:600;color:var(--text);}
+.badge-desc{font-size:.66rem;color:var(--sub);margin-top:2px;}
+
+/* ─── NOTIF ─── */
+#notif{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(50px);background:var(--sub-bg);border:1px solid rgba(226,183,20,.3);color:var(--text);padding:.45rem 1.1rem;border-radius:999px;font-size:.78rem;opacity:0;transition:opacity .2s,transform .2s;z-index:999;pointer-events:none;white-space:nowrap;}
+#notif.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ─── MOBILE NAV ─── */
+@media(max-width:600px){
+  .nav-tab span{display:none;}
+  #hdr{padding:0 12px;}
+  .kb-legend{display:none;}
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--muted);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="logo">typingkh</div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-page="typing">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M20 5H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 5H5v-2h2v2zm0-3H5v-2h2v2zm0-3H5V8h2v2zm9 6H8v-2h8v2zm0-3h-2v-2h2v2zm0-3h-2V8h2v2zm3 6h-2v-2h2v2zm0-3h-2v-2h2v2zm0-3h-2V8h2v2z"/></svg>
+      <span>Type</span>
+    </button>
+    <button class="nav-tab" data-page="lessons">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg>
+      <span>Lessons</span>
+    </button>
+    <button class="nav-tab" data-page="progress">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14H7v-2h5v2zm5-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      <span>Progress</span>
+    </button>
+  </nav>
+  <div class="hdr-btns">
+    <button class="hbtn" id="btn-theme" title="Toggle theme">
+      <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ═══ PAGE: TYPING ═══ -->
+<div class="page active" id="page-typing">
+<div id="typing-inner">
+  <div id="tbar">
+    <div class="tb-grp">
+      <button class="tbb active" data-g="lang" data-v="en">🇺🇸 english</button>
+      <button class="tbb" data-g="lang" data-v="kh">🇰🇭 ខ្មែរ</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-grp">
+      <button class="tbb active" data-g="mode" data-v="time">⏱ time</button>
+      <button class="tbb" data-g="mode" data-v="words">📝 words</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-grp" id="tg-time">
+      <button class="tbb" data-g="time" data-v="15">15</button>
+      <button class="tbb active" data-g="time" data-v="30">30</button>
+      <button class="tbb" data-g="time" data-v="60">60</button>
+      <button class="tbb" data-g="time" data-v="120">120</button>
+    </div>
+    <div class="tb-grp" id="tg-words" style="display:none">
+      <button class="tbb" data-g="wc" data-v="10">10</button>
+      <button class="tbb active" data-g="wc" data-v="25">25</button>
+      <button class="tbb" data-g="wc" data-v="50">50</button>
+      <button class="tbb" data-g="wc" data-v="100">100</button>
+    </div>
+  </div>
+
+  <div id="ls" class="hidden">
+    <div><div class="lsv" id="ls-wpm">0</div><div class="lsl">wpm</div></div>
+    <div><div class="lsv" id="ls-timer">30</div><div class="lsl" id="ls-tlbl">seconds</div></div>
+  </div>
+
+  <div id="tsec">
+    <input id="real-inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div id="wwrap">
+      <div id="cr" class="blink"></div>
+      <div id="words"></div>
+    </div>
+    <div id="ovr" class="show">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+      Click here or start typing
+    </div>
+  </div>
+
+  <div id="bbar">
+    <button class="ibtn" id="btn-restart">
+      <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      restart
+    </button>
+    <div class="khint"><kbd class="kbd">tab</kbd> restart &nbsp;<kbd class="kbd">esc</kbd> reset</div>
+  </div>
+
+  <div id="results">
+    <div class="res-top">
+      <div class="res-big"><div class="rl">wpm</div><div class="rv" id="r-wpm">0</div><div class="ru">words per minute</div></div>
+      <div class="res-big"><div class="rl">acc</div><div class="rv" id="r-acc">0%</div><div class="ru">accuracy</div></div>
+      <div class="res-grid">
+        <div class="ri"><div class="rl">raw</div><div class="rv" id="r-raw">0</div><div class="rs">wpm</div></div>
+        <div class="ri"><div class="rl">chars</div><div class="rv" id="r-chars">-</div><div class="rs">ok/bad/extra</div></div>
+        <div class="ri"><div class="rl">time</div><div class="rv" id="r-time">-</div><div class="rs">elapsed</div></div>
+        <div class="ri"><div class="rl">lang</div><div class="rv" id="r-lang">en</div></div>
+      </div>
+    </div>
+    <canvas id="wpm-chart"></canvas>
+    <div class="res-acts">
+      <button class="ibtn" id="btn-again"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>next test</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ PAGE: LESSONS ═══ -->
+<div class="page" id="page-lessons">
+<div class="lessons-wrap">
+  <div class="lessons-header">
+    <h1>Typing Lessons</h1>
+    <p>Learn touch typing step by step — from home row to full keyboard mastery</p>
+  </div>
+  <div class="lang-switch">
+    <button class="ls-pill active" data-ll="en">🇺🇸 English</button>
+    <button class="ls-pill" data-ll="kh">🇰🇭 ខ្មែរ Khmer</button>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="lessons-progress-bar" style="width:0%"></div></div>
+  <div class="progress-label"><span id="lessons-progress-text">0 / 0 lessons completed</span><span id="lessons-progress-pct">0%</span></div>
+  <div id="lessons-content" style="margin-top:20px;"></div>
+</div>
+</div>
+
+<!-- ═══ PAGE: LESSON DETAIL ═══ -->
+<div class="page" id="page-lesson-detail">
+<div class="ld-wrap">
+  <div class="ld-header">
+    <button class="back-btn" id="back-to-lessons">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      Back to lessons
+    </button>
+    <div>
+      <div class="ld-title" id="ld-title">Lesson</div>
+      <div class="ld-subtitle" id="ld-subtitle"></div>
+    </div>
+  </div>
+  <div class="step-indicator" id="step-indicator"></div>
+  <div class="lesson-exercise" id="lesson-exercise">
+    <div class="ex-instruction" id="ex-instruction"></div>
+    <div class="key-highlight" id="key-highlight"></div>
+    <div class="les-mini-stats">
+      <div class="lms-item"><div class="lms-val" id="les-acc">100%</div><div class="lms-lbl">accuracy</div></div>
+      <div class="lms-item"><div class="lms-val" id="les-wpm">0</div><div class="lms-lbl">wpm</div></div>
+      <div class="lms-item"><div class="lms-val" id="les-prog">0%</div><div class="lms-lbl">progress</div></div>
+    </div>
+    <div class="les-text-wrap" id="les-text-wrap">
+      <div id="les-caret" class="blink"></div>
+      <div class="les-text" id="les-text"></div>
+    </div>
+    <div class="les-complete" id="les-complete">
+      <div class="big-star">⭐</div>
+      <h2 id="les-complete-title">Step Complete!</h2>
+      <div class="stars-row" id="les-stars">⭐⭐⭐</div>
+      <p id="les-complete-desc"></p>
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button class="ibtn" id="les-next-btn" style="border:1px solid var(--border);padding:8px 18px;border-radius:var(--r);">Next Step →</button>
+        <button class="ibtn" id="les-retry-btn" style="padding:8px 18px;border-radius:var(--r);">↺ Retry</button>
+      </div>
+    </div>
+  </div>
+  <div class="kb-wrap">
+    <div class="kb-label">Keyboard — <span id="kb-hint-text">highlighted keys for this lesson</span></div>
+    <div id="keyboard-diagram"></div>
+    <div class="kb-legend">
+      <div class="kb-legend-item"><div class="kb-legend-dot" style="background:#f87171"></div>Pinky</div>
+      <div class="kb-legend-item"><div class="kb-legend-dot" style="background:#fb923c"></div>Ring</div>
+      <div class="kb-legend-item"><div class="kb-legend-dot" style="background:#facc15"></div>Middle</div>
+      <div class="kb-legend-item"><div class="kb-legend-dot" style="background:#4ade80"></div>Index</div>
+      <div class="kb-legend-item"><div class="kb-legend-dot" style="background:#60a5fa"></div>Index (R)</div>
+      <div class="kb-legend-item"><div class="kb-legend-dot" style="background:#a78bfa"></div>Ring (R)</div>
+      <div class="kb-legend-item"><div class="kb-legend-dot" style="background:#f472b6"></div>Pinky (R)</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ PAGE: PROGRESS ═══ -->
+<div class="page" id="page-progress">
+<div class="prog-wrap">
+  <div class="prog-header">
+    <h1>Your Progress</h1>
+    <p>Track your typing journey and achievements</p>
+  </div>
+  <div class="stats-cards" id="stats-cards"></div>
+  <div class="history-section">
+    <h2>Recent Tests</h2>
+    <div class="history-list" id="history-list"></div>
+  </div>
+  <div class="badge-section">
+    <h2>Badges</h2>
+    <div class="badges-grid" id="badges-grid"></div>
+  </div>
+</div>
+</div>
+
+<div id="notif"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA: WORD BANKS
+// ═══════════════════════════════════════════════════════════
+const BANK = {
+  en: ["the","be","to","of","and","a","in","that","have","it","for","not","on","with","as","you","do","at","this","but","his","by","from","they","we","say","her","she","or","an","will","my","one","all","would","there","their","what","so","up","out","if","about","who","get","which","go","me","when","make","can","like","time","no","just","him","know","take","people","into","year","good","some","could","them","see","other","than","then","now","look","only","come","over","think","also","back","after","use","two","how","our","work","first","well","way","even","new","want","because","any","these","give","day","most","great","need","large","often","high","free","real","life","few","open","seem","next","find","every","right","hand","long","keep","might","still","should","never","story","small","place","side","city"],
+  kh: ["ខ្ញុំ","អ្នក","គាត់","យើង","ពួកគេ","វា","នេះ","នោះ","ដែល","ណា","មាន","ទៅ","មក","ធ្វើ","ឃើញ","ដឹង","ចង់","ត្រូវ","អាច","ស្រឡាញ់","ញ៉ាំ","ផឹក","ដេក","ក្រោក","ដើរ","រត់","រៀន","ធ្វើការ","លេង","ជួប","និយាយ","ឮ","ធ្លាប់","ខ្លាច","ចូលចិត្ត","ផ្ទះ","ទឹក","ម្ហូប","ដី","ភ្លៀង","ក្រុម","ក្មេង","ម្តាយ","ឪពុក","បងប្អូន","មិត្ត","គ្រូ","សិស្ស","ថ្ងៃ","ខែ","ឆ្នាំ","ម៉ោង","ព្រឹក","ល្ងាច","យប់","ល្អ","ធំ","តូច","វែង","ខ្លី","ថ្មី","ចាស់","ក្តៅ","ត្រជាក់","ស្រួល","ពិបាក","លឿន","យឺត","ខ្លាំង","ការ","ប្រទេស","ខ្មែរ","ភ្នំពេញ","ភាសា","ទីក្រុង","ភូមិ","ចំណុច","ន័យ","តម្លៃ","ដំណើរ","ចាប់ផ្តើម","ក្រោម","លើ","ចូល","ចេញ","ខាង","ក្នុង","ក្រៅ","ជាមួយ","ដល់","មុន","ក្រោយ","ដូច"]
+};
+
+// ═══════════════════════════════════════════════════════════
+// DATA: LESSONS
+// ═══════════════════════════════════════════════════════════
+const LESSONS = {
+  en: [
+    {
+      section: "🏠 Home Row",
+      lessons: [
+        { id:'en-1', title:'Home Row: A S D F', desc:'Left hand home position', icon:'👈', diff:'easy', keys:['a','s','d','f'],
+          steps:[
+            {instruction:'Practice <strong>A S D F</strong> — left hand home keys', chars:'asdf fdsa asdf fdsa afsd dfsas afdsa dsaf'},
+            {instruction:'Build rhythm with <strong>A S D F</strong>', chars:'aaa sss ddd fff asd fds adf sdf asdf fdsa sadf'},
+            {instruction:'Mix it up — keep fingers on home row', chars:'fads dads adds afar sass fads dads sagas asdf fdsa'}
+          ]
+        },
+        { id:'en-2', title:'Home Row: J K L ;', desc:'Right hand home position', icon:'👉', diff:'easy', keys:['j','k','l',';'],
+          steps:[
+            {instruction:'Practice <strong>J K L ;</strong> — right hand home keys', chars:'jkl; ;lkj jkl; ;lkj jl;k klj; jkl; jj kk ll ;;'},
+            {instruction:'Build speed with right hand', chars:'jjj kkk lll ;;; jkl ;lk jl;k klj lll jjj jkl;'},
+            {instruction:'Fluency drill', chars:'jell kill fill lull; jell skill hill; jkl; ;lkj'}
+          ]
+        },
+        { id:'en-3', title:'Both Hands: Home Row', desc:'Combine A S D F J K L ;', icon:'🤝', diff:'easy', keys:['a','s','d','f','j','k','l',';'],
+          steps:[
+            {instruction:'Both hands together — stay on home row', chars:'afjk dslk fjdk slaj fkdl jsla kfda ljks asdf jkl;'},
+            {instruction:'Real words using home row', chars:'fall flask hall lash ask dad sal fads lads lass flask'},
+            {instruction:'Speed and accuracy drill', chars:'ask falls lads flask shall lass flask dad ask flask all'}
+          ]
+        },
+      ]
+    },
+    {
+      section: "⬆️ Top Row",
+      lessons: [
+        { id:'en-4', title:'Top Row: Q W E R T', desc:'Left hand top row keys', icon:'🔤', diff:'medium', keys:['q','w','e','r','t'],
+          steps:[
+            {instruction:'Reach up for <strong>Q W E R T</strong>', chars:'qwert trewq qwert qqqq wwww eeee rrrr tttt'},
+            {instruction:'Words with left top row', chars:'tree write refer tweet great where three write tree'},
+            {instruction:'Combine with home row', chars:'after water fret deter straw feast radar great water'}
+          ]
+        },
+        { id:'en-5', title:'Top Row: Y U I O P', desc:'Right hand top row keys', icon:'🔡', diff:'medium', keys:['y','u','i','o','p'],
+          steps:[
+            {instruction:'Reach for <strong>Y U I O P</strong>', chars:'yuiop poiuy yuiop yyyy uuuu iiii oooo pppp'},
+            {instruction:'Words with right top row', chars:'your upon pink only pull jury pool joyful uphill'},
+            {instruction:'Full top row words', chars:'pretty upper quite poetry trophy unique poetry pretty'}
+          ]
+        },
+      ]
+    },
+    {
+      section: "⬇️ Bottom Row",
+      lessons: [
+        { id:'en-6', title:'Bottom Row: Z X C V B', desc:'Left hand bottom row', icon:'⬇️', diff:'medium', keys:['z','x','c','v','b'],
+          steps:[
+            {instruction:'Reach down for <strong>Z X C V B</strong>', chars:'zxcvb bvcxz zxcvb zzzz xxxx cccc vvvv bbbb'},
+            {instruction:'Words using left bottom row', chars:'cave brave exact vex box axe vibe cab verb cave brave'},
+            {instruction:'Combine all left hand keys', chars:'brave caves exact verb black waved abstract brave exact'}
+          ]
+        },
+        { id:'en-7', title:'Bottom Row: N M , . /', desc:'Right hand bottom row', icon:'📝', diff:'medium', keys:['n','m',',','.','/'],
+          steps:[
+            {instruction:'Reach for <strong>N M , . /</strong>', chars:'nm,./  nnnn mmmm nm,. ./,mn nm,./ man men'},
+            {instruction:'Words and punctuation', chars:'men. now, main. noon, many, name. moon, man, men.'},
+            {instruction:'Full sentences', chars:'mom, noon. many men. now, name. moon, main. men.'}
+          ]
+        },
+      ]
+    },
+    {
+      section: "🔢 Numbers & Symbols",
+      lessons: [
+        { id:'en-8', title:'Number Row 1-5', desc:'Left side numbers', icon:'🔢', diff:'hard', keys:['1','2','3','4','5'],
+          steps:[
+            {instruction:'Reach up for <strong>1 2 3 4 5</strong>', chars:'12345 54321 11 22 33 44 55 123 321 12345'},
+            {instruction:'Numbers in context', chars:'1 cat, 2 dogs, 3 birds, 4 fish, 5 rabbits 12345'},
+            {instruction:'Mixed numbers and letters', chars:'a1b2c3d4f5 12 34 15 25 43 abc 123 def 456 12345'}
+          ]
+        },
+        { id:'en-9', title:'Number Row 6-0', desc:'Right side numbers', icon:'🔣', diff:'hard', keys:['6','7','8','9','0'],
+          steps:[
+            {instruction:'Reach for <strong>6 7 8 9 0</strong>', chars:'67890 09876 66 77 88 99 00 678 890 67890'},
+            {instruction:'Full number row', chars:'1234567890 9876543210 246 135 789 012 67890 12345'},
+            {instruction:'Real number practice', chars:'phone: 012-345-6789  year: 2024  score: 100/100'}
+          ]
+        },
+      ]
+    },
+    {
+      section: "💬 Full Sentences",
+      lessons: [
+        { id:'en-10', title:'Easy Sentences', desc:'Type complete sentences', icon:'✍️', diff:'easy', keys:[],
+          steps:[
+            {instruction:'Type these easy sentences', chars:'the cat sat on the mat. a big red dog ran fast.'},
+            {instruction:'More simple sentences', chars:'she can see the blue sky. he will go to the park.'},
+            {instruction:'Full paragraph', chars:'the quick brown fox jumps over the lazy dog. pack my box with five dozen liquor jugs.'}
+          ]
+        },
+        { id:'en-11', title:'Speed Challenge', desc:'Type fast and accurate', icon:'⚡', diff:'hard', keys:[],
+          steps:[
+            {instruction:'Type as fast as you can!', chars:'the sun sets in the west and rises in the east every day of the year'},
+            {instruction:'Speed burst — go!', chars:'practice makes perfect when you type every day your speed will grow fast'},
+            {instruction:'Final challenge', chars:'typing is a skill that takes time and effort to master but with daily practice you will improve'}
+          ]
+        },
+      ]
+    }
+  ],
+  kh: [
+    {
+      section: "🔤 ព្យញ្ជនៈ (Consonants)",
+      lessons: [
+        { id:'kh-1', title:'ក គ ង — Group 1', desc:'First Khmer consonants', icon:'🇰🇭', diff:'easy', keys:['ក','គ','ង'],
+          steps:[
+            {instruction:'Practice consonants <strong>ក គ ង</strong>', chars:'ក គ ង កក គគ ងង ក គ ង ក គ ង'},
+            {instruction:'Type the group repeatedly', chars:'កគង ងគក កង គក ងក កគ ងគ ककग'},
+            {instruction:'First Khmer words', chars:'ការ គម្រោង ងាយ ករណី ក្តី ការណ៍ ការ'}
+          ]
+        },
+        { id:'kh-2', title:'ច ជ ញ — Group 2', desc:'Second Khmer consonants', icon:'🔡', diff:'easy', keys:['ច','ជ','ញ'],
+          steps:[
+            {instruction:'Practice <strong>ច ជ ញ</strong>', chars:'ច ជ ញ ចច ជជ ញញ ចជ ញច ជញ'},
+            {instruction:'Build fluency', chars:'ចំណុច ជួប ញ៉ាំ ចូល ជួយ ញ័រ ចន'},
+            {instruction:'Short words', chars:'ចង់ ជួប ញ៉ាំ ចូលចិត្ត ជួយ ចំណុច ញ'}
+          ]
+        },
+        { id:'kh-3', title:'ដ ត ន — Group 3', desc:'Third Khmer consonants', icon:'📝', diff:'easy', keys:['ដ','ត','ន'],
+          steps:[
+            {instruction:'Practice <strong>ដ ត ន</strong>', chars:'ដ ត ន ដដ តត នន ដតន នតដ'},
+            {instruction:'Common words', chars:'ដី ត្រូវ នាំ ដល់ តូច ន័យ ដំណើរ'},
+            {instruction:'Phrases', chars:'ដើរ នៅ ផ្ទះ ត្រូវ ការ ទៅ ណា ដ ត ន'}
+          ]
+        },
+        { id:'kh-4', title:'ប ព ម — Group 4', desc:'Fourth Khmer consonants', icon:'🌟', diff:'medium', keys:['ប','ព','ម'],
+          steps:[
+            {instruction:'Practice <strong>ប ព ម</strong>', chars:'ប ព ម បប ពព មម បព មប ពម'},
+            {instruction:'Common Khmer words', chars:'ប្រទេស ព្រឹក មក ពេល បាន មាន ប'},
+            {instruction:'Everyday words', chars:'ម្ហូប ប្រើ ពេលនេះ មិត្ត ប្រុស ម្តាយ ពី'}
+          ]
+        },
+        { id:'kh-5', title:'យ រ ល វ — Group 5', desc:'Fifth Khmer consonants', icon:'✨', diff:'medium', keys:['យ','រ','ល','វ'],
+          steps:[
+            {instruction:'Practice <strong>យ រ ល វ</strong>', chars:'យ រ ល វ យយ ររ លល វវវ យរ លវ'},
+            {instruction:'Common words', chars:'យើង រៀន លេង វ័យ យប់ រហូត លាន វិញ'},
+            {instruction:'Short sentences', chars:'យើង រៀន ភាសា ខ្មែរ ក្នុង ថ្ងៃ នេះ'}
+          ]
+        },
+      ]
+    },
+    {
+      section: "🔊 ស្រៈ (Vowels)",
+      lessons: [
+        { id:'kh-6', title:'Short Vowels', desc:'Basic Khmer vowels', icon:'🔊', diff:'easy', keys:['ា','ិ','ី','ឹ','ឺ'],
+          steps:[
+            {instruction:'Practice short vowels with ក: <strong>កា កិ កី</strong>', chars:'កា កិ កី កឹ កឺ កា កិ កី ការ'},
+            {instruction:'Vowels with different consonants', chars:'ទា តិ ដី នឹ ពឺ មា បិ ចី យឹ'},
+            {instruction:'Simple words', chars:'ការ ទីក្រុង ធំ ខ្លី ព្រឹ ខ្មែរ ការ'}
+          ]
+        },
+        { id:'kh-7', title:'Long Vowels', desc:'Long Khmer vowels', icon:'🎵', diff:'medium', keys:['ោ','ូ','ើ','ែ','ៃ'],
+          steps:[
+            {instruction:'Practice long vowels: <strong>ោ ូ ើ ែ ៃ</strong>', chars:'កោ កូ កើ កែ កៃ ចោ ជូ ណើ'},
+            {instruction:'Words with long vowels', chars:'ចូល ខ្មែរ ទើប ដែល ទៃ ក្រោម ដើរ'},
+            {instruction:'Common phrases', chars:'ខ្ញុំ ដើរ ទៅ ផ្ទះ ដែល ស្រស់ ស្អាត'}
+          ]
+        },
+      ]
+    },
+    {
+      section: "📖 ពាក្យ (Words)",
+      lessons: [
+        { id:'kh-8', title:'Family Words', desc:'ពាក្យគ្រួសារ', icon:'👨‍👩‍👧', diff:'easy', keys:[],
+          steps:[
+            {instruction:'Type family words — <strong>ពាក្យគ្រួសារ</strong>', chars:'ម្តាយ ឪពុក បងប្អូន គ្រួសារ ប្អូន'},
+            {instruction:'Extended family', chars:'ជីដូន ជីតា មី ពូ ប្អូន បង ប្ដី ប្រពន្ធ'},
+            {instruction:'Family sentences', chars:'ម្តាយ ខ្ញុំ ចូលចិត្ត ធ្វើ ម្ហូប ឆ្ងាញ់'}
+          ]
+        },
+        { id:'kh-9', title:'Daily Life Words', desc:'ពាក្យ ប្រចាំ​ថ្ងៃ', icon:'🌅', diff:'easy', keys:[],
+          steps:[
+            {instruction:'Type daily life words', chars:'ព្រឹក ថ្ងៃ ល្ងាច យប់ ញ៉ាំ ផឹក ដេក ក្រោក'},
+            {instruction:'Activities', chars:'រៀន ធ្វើការ លេង ដើរ រត់ ជួប និយាយ'},
+            {instruction:'Daily sentence', chars:'ព្រឹក ខ្ញុំ ក្រោក ហើយ ញ៉ាំ បាយ ពេល ព្រឹក'}
+          ]
+        },
+        { id:'kh-10', title:'Easy Sentences', desc:'ប្រយោគ ងាយ', icon:'💬', diff:'medium', keys:[],
+          steps:[
+            {instruction:'Type complete Khmer sentences', chars:'ខ្ញុំ ចូលចិត្ត រៀន ភាសា ខ្មែរ'},
+            {instruction:'More sentences', chars:'យើង ទៅ ផ្ទះ ជាមួយ គ្នា ល្ងាច'},
+            {instruction:'Paragraph practice', chars:'ខ្ញុំ ជា សិស្ស ខ្ញុំ រៀន ភាសា ខ្មែរ និង អង់គ្លេស ជា រៀង រាល់ ថ្ងៃ'}
+          ]
+        },
+      ]
+    },
+    {
+      section: "⚡ Speed Practice",
+      lessons: [
+        { id:'kh-11', title:'Speed Drill', desc:'វិន័យ ល្បឿន', icon:'⚡', diff:'hard', keys:[],
+          steps:[
+            {instruction:'Type fast! Focus on rhythm', chars:'ការ ទៅ មក ធ្វើ ដឹង ឃើញ ចង់ ត្រូវ អាច'},
+            {instruction:'Speed burst', chars:'ខ្ញុំ អ្នក គាត់ យើង ពួកគេ ការ ទៅ មក'},
+            {instruction:'Final speed challenge', chars:'ខ្ញុំ ចូលចិត្ត រៀន ភាសា ខ្មែរ ព្រោះ វា ជា ភាសា មាតុភូមិ'}
+          ]
+        },
+      ]
+    }
+  ]
+};
+
+// ═══════════════════════════════════════════════════════════
+// KEYBOARD LAYOUT DATA
+// ═══════════════════════════════════════════════════════════
+const KB_ROWS = [
+  // [key, classes, display]
+  ['`','1','2','3','4','5','6','7','8','9','0','-','=','Bksp'],
+  ['Tab','q','w','e','r','t','y','u','i','o','p','[',']','\\'],
+  ['Caps','a','s','d','f','g','h','j','k','l',';',"'",'Enter'],
+  ['Shift','z','x','c','v','b','n','m',',','.','/','Shift'],
+  ['Ctrl','Alt','Space','Alt','Ctrl']
+];
+
+const KEY_WIDTH = {
+  'Bksp':'wide-2','Tab':'wide-15','Caps':'wide-2','Enter':'wide-2',
+  'Shift':'wide-25','Ctrl':'wide-15','Alt':'wide-15','Space':'space-key','\\':"wide-15"
+};
+
+// finger assignments
+const KEY_FINGER = {
+  '`':1,'1':1,'q':1,'a':1,'z':1,
+  '2':2,'w':2,'s':2,'x':2,
+  '3':3,'e':3,'d':3,'c':3,
+  '4':4,'r':4,'f':4,'v':4,'5':4,'t':4,'g':4,'b':4,
+  '6':6,'y':6,'h':6,'n':6,
+  '7':6,'u':6,'j':6,'m':6,
+  '8':7,'i':7,'k':7,',':7,
+  '9':8,'o':8,'l':8,'.':8,
+  '0':9,'p':9,';':9,'/':9,
+  '-':9,'[':9,"'":9,
+  '=':9,']':9,'\\':1,
+  'Space':0
+};
+
+function buildKeyboard(lessonKeys=[]) {
+  const wrap = document.getElementById('keyboard-diagram');
+  wrap.innerHTML = '';
+  const kb = document.createElement('div');
+  kb.className = 'keyboard';
+
+  KB_ROWS.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'kb-row';
+    row.forEach(k => {
+      const el = document.createElement('div');
+      el.className = 'key';
+      el.id = 'kbkey-' + k.toLowerCase();
+      if (KEY_WIDTH[k]) el.classList.add(KEY_WIDTH[k]);
+      const f = KEY_FINGER[k.toLowerCase()];
+      if (f !== undefined) el.classList.add('finger-' + (f === 0 ? 'thumb' : f));
+      if (k === 'f' || k === 'j') el.classList.add(k === 'f' ? 'home-left' : 'home-right');
+      const lk = lessonKeys.map(x => x.toLowerCase());
+      if (lk.includes(k.toLowerCase())) el.classList.add('lesson-key');
+      el.textContent = k === 'Space' ? '' : k;
+      el.dataset.key = k.toLowerCase();
+      rowEl.appendChild(el);
+    });
+    kb.appendChild(rowEl);
+  });
+  wrap.appendChild(kb);
+}
+
+function pressKey(k) {
+  const el = document.getElementById('kbkey-' + k.toLowerCase());
+  if (!el) return;
+  el.classList.add('pressed-key');
+  setTimeout(() => el.classList.remove('pressed-key'), 120);
+}
+
+// ═══════════════════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════════════════
+const APP = {
+  page: 'typing',
+  // typing test
+  T: {
+    lang:'en', mode:'time', timeLimit:30, wordCount:25,
+    words:[], wordEls:[], letterEls:[],
+    curWord:0, curLetter:0,
+    correct:0, incorrect:0, extra:0,
+    started:false, finished:false,
+    timer:null, timeLeft:30, elapsed:0, wpmHistory:[],
+  },
+  // lessons
+  L: {
+    lang:'en',
+    currentLesson:null,
+    currentStep:0,
+    lessonPos:0, // char index in current step
+    lesStartTime:0,
+    lesCorrect:0, lesErrors:0,
+    lesTimer:null,
+    lesElapsed:0,
+  },
+  // progress storage
+  progress: JSON.parse(localStorage.getItem('typingkh_progress') || '{}'),
+  history:  JSON.parse(localStorage.getItem('typingkh_history')  || '[]'),
+  isDark: true,
+};
+
+function saveProgress() {
+  localStorage.setItem('typingkh_progress', JSON.stringify(APP.progress));
+  localStorage.setItem('typingkh_history',  JSON.stringify(APP.history));
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = btn.dataset.page;
+    showPage(p);
+  });
+});
+
+function showPage(p) {
+  APP.page = p;
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  document.querySelector(`.nav-tab[data-page="${p}"]`)?.classList.add('active');
+
+  if (p === 'lessons') renderLessons();
+  if (p === 'progress') renderProgress();
+}
+
+// ═══════════════════════════════════════════════════════════
+// TYPING TEST ENGINE
+// ═══════════════════════════════════════════════════════════
+const $words   = document.getElementById('words');
+const $wwrap   = document.getElementById('wwrap');
+const $cr      = document.getElementById('cr');
+const $inp     = document.getElementById('real-inp');
+const $ls      = document.getElementById('ls');
+const $lsWpm   = document.getElementById('ls-wpm');
+const $lsTimer = document.getElementById('ls-timer');
+const $lsTlbl  = document.getElementById('ls-tlbl');
+const $ovr     = document.getElementById('ovr');
+const $results = document.getElementById('results');
+const $tsec    = document.getElementById('tsec');
+const $bbar    = document.getElementById('bbar');
+
+function genWords(n) {
+  const pool = BANK[APP.T.lang], arr = [];
+  let last='';
+  for(let i=0;i<n;i++){let w;do{w=pool[Math.floor(Math.random()*pool.length)]}while(w===last);arr.push(w);last=w;}
+  return arr;
+}
+
+function renderTypingWords() {
+  $words.innerHTML = '';
+  $words.className = APP.T.lang==='kh'?'kh':'';
+  APP.T.wordEls=[]; APP.T.letterEls=[];
+  APP.T.words.forEach((word,wi)=>{
+    const wEl=document.createElement('div');
+    wEl.className='word'; wEl.dataset.wi=wi;
+    APP.T.letterEls[wi]=[];
+    [...word].forEach((ch,li)=>{
+      const lEl=document.createElement('span');
+      lEl.className='letter'; lEl.textContent=ch;
+      wEl.appendChild(lEl);
+      APP.T.letterEls[wi][li]=lEl;
+    });
+    $words.appendChild(wEl);
+    APP.T.wordEls[wi]=wEl;
+  });
+  $words.style.marginTop='0px';
+  moveCaret(true);
+  $ovr.className='show';
+}
+
+function moveCaret(instant) {
+  const T=APP.T, wi=T.curWord, li=T.curLetter;
+  const wEl=T.wordEls[wi]; if(!wEl) return;
+  const letters=T.letterEls[wi];
+  let refEl = li<letters.length ? letters[li] : wEl.children[wEl.children.length-1];
+  if(!refEl) return;
+  const wr=($wwrap||{getBoundingClientRect:()=>({left:0,top:0})}).getBoundingClientRect();
+  const rr=refEl.getBoundingClientRect();
+  let left=rr.left-wr.left;
+  if(li>=letters.length) left=rr.right-wr.left;
+  const top=rr.top-wr.top, h=rr.height||24;
+  if(instant){
+    $cr.style.transition='none';
+    requestAnimationFrame(()=>{
+      $cr.style.left=left+'px'; $cr.style.top=top+'px'; $cr.style.height=h*.85+'px';
+      requestAnimationFrame(()=>{ $cr.style.transition=''; });
+    });
+  } else {
+    $cr.style.left=left+'px'; $cr.style.top=top+'px'; $cr.style.height=h*.85+'px';
+  }
+  scrollTypingRows();
+}
+
+function scrollTypingRows() {
+  const T=APP.T, wEl=T.wordEls[T.curWord]; if(!wEl) return;
+  const wr=$wwrap.getBoundingClientRect(), er=wEl.getBoundingClientRect();
+  const first=T.wordEls[0]?.getBoundingClientRect();
+  const lineH=first?first.height:40;
+  const relTop=er.top-wr.top;
+  if(relTop>lineH+4){
+    const cur=parseInt($words.style.marginTop||'0');
+    $words.style.marginTop=(cur-lineH)+'px';
+  }
+}
+
+$inp.addEventListener('input', onTypingInput);
+$inp.addEventListener('keydown', onTypingKeydown);
+
+function onTypingKeydown(e) {
+  if(e.key==='Tab'){e.preventDefault();resetTypingTest();return;}
+  if(e.key==='Escape'){e.preventDefault();resetTypingTest();return;}
+  if(e.key==='Backspace'){e.preventDefault();typingBackspace(e.ctrlKey||e.metaKey);return;}
+}
+
+function onTypingInput(e) {
+  if(APP.T.finished) return;
+  const val=$inp.value; $inp.value='';
+  if(!val) return;
+  if(val===' '||val.endsWith(' ')){
+    const tr=val.trim(); if(tr) typeChars(tr);
+    advanceTypingWord(); return;
+  }
+  typeChars(val);
+}
+
+function typeChars(str) {
+  const T=APP.T;
+  if(!T.started) startTypingTest();
+  $ovr.className='';
+  for(const ch of str){
+    if(ch===' '){advanceTypingWord();continue;}
+    const word=T.words[T.curWord]; if(!word) continue;
+    const li=T.curLetter, expected=[...word][li];
+    if(li<[...word].length){
+      const lEl=T.letterEls[T.curWord][li];
+      if(ch===expected){lEl.className='letter correct';T.correct++;}
+      else{lEl.className='letter incorrect';T.incorrect++;}
+    } else {
+      const xEl=document.createElement('span');
+      xEl.className='letter extra'; xEl.textContent=ch;
+      T.wordEls[T.curWord].appendChild(xEl); T.extra++;
+    }
+    T.curLetter++;
+  }
+  moveCaret(false); updateTypingStats();
+}
+
+function advanceTypingWord() {
+  const T=APP.T; if(!T.started) return;
+  const word=T.words[T.curWord]; if(!word) return;
+  const allL=[...word];
+  for(let i=T.curLetter;i<allL.length;i++){
+    const lEl=T.letterEls[T.curWord]?.[i];
+    if(lEl){lEl.className='letter incorrect';T.incorrect++;}
+  }
+  const wEl=T.wordEls[T.curWord];
+  if(wEl&&wEl.querySelector('.letter.incorrect,.letter.extra')) wEl.classList.add('err-word');
+  T.curWord++; T.curLetter=0;
+  if(T.mode==='words'&&T.curWord>=T.wordCount){finishTypingTest();return;}
+  if(T.mode==='time'&&T.curWord>=T.words.length-15){
+    genWords(20).forEach(w=>{
+      T.words.push(w);
+      const wdEl=document.createElement('div'); wdEl.className='word';
+      T.letterEls[T.words.length-1]=[];
+      [...w].forEach((ch,li)=>{
+        const lEl=document.createElement('span');lEl.className='letter';lEl.textContent=ch;
+        wdEl.appendChild(lEl);T.letterEls[T.words.length-1][li]=lEl;
+      });
+      $words.appendChild(wdEl); T.wordEls[T.words.length-1]=wdEl;
+    });
+  }
+  moveCaret(false); updateTypingStats();
+}
+
+function typingBackspace(ctrl) {
+  const T=APP.T; if(T.finished||!T.started) return;
+  if(T.curLetter===0){
+    if(T.curWord===0) return;
+    T.curWord--;
+    T.wordEls[T.curWord]?.classList.remove('err-word');
+    T.wordEls[T.curWord]?.querySelectorAll('.letter.extra').forEach(e=>e.remove());
+    T.curLetter=T.letterEls[T.curWord]?.length||0;
+    moveCaret(false); return;
+  }
+  if(ctrl){
+    while(T.curLetter>0){
+      T.curLetter--;
+      const lEl=T.letterEls[T.curWord]?.[T.curLetter];
+      if(lEl){if(lEl.classList.contains('incorrect'))T.incorrect--;else if(lEl.classList.contains('correct'))T.correct--;lEl.className='letter';}
+    }
+    T.wordEls[T.curWord]?.querySelectorAll('.letter.extra').forEach(e=>{e.remove();T.extra--;});
+  } else {
+    T.curLetter--;
+    const wEl=T.wordEls[T.curWord];
+    const extras=wEl?wEl.querySelectorAll('.letter.extra'):[];
+    if(extras.length>0&&T.curLetter>=(T.letterEls[T.curWord]?.length||0)){
+      extras[extras.length-1].remove(); T.extra--;
+    } else {
+      const lEl=T.letterEls[T.curWord]?.[T.curLetter];
+      if(lEl){if(lEl.classList.contains('incorrect'))T.incorrect--;else if(lEl.classList.contains('correct'))T.correct--;lEl.className='letter';}
+    }
+  }
+  moveCaret(false);
+}
+
+function startTypingTest() {
+  const T=APP.T; T.started=true; T.elapsed=0; T.wpmHistory=[];
+  $cr.classList.remove('blink');
+  $ls.classList.remove('hidden');
+  if(T.mode==='time'){
+    T.timeLeft=T.timeLimit; $lsTimer.textContent=T.timeLeft; $lsTlbl.textContent='seconds';
+    T.timer=setInterval(()=>{
+      T.elapsed++; T.timeLeft--;
+      $lsTimer.textContent=T.timeLeft;
+      const wpm=Math.round((T.correct/5)/Math.max(T.elapsed/60,.01));
+      T.wpmHistory.push({t:T.elapsed,wpm}); $lsWpm.textContent=wpm;
+      if(T.timeLeft<=0){clearInterval(T.timer);finishTypingTest();}
+    },1000);
+  } else {
+    $lsTlbl.textContent='words';
+    T.timer=setInterval(()=>{
+      T.elapsed++;
+      $lsTimer.textContent=Math.max(0,T.wordCount-T.curWord);
+      const wpm=Math.round((T.correct/5)/Math.max(T.elapsed/60,.01));
+      T.wpmHistory.push({t:T.elapsed,wpm}); $lsWpm.textContent=wpm;
+    },1000);
+  }
+}
+
+function updateTypingStats() {
+  const T=APP.T; if(!T.started) return;
+  const wpm=Math.round((T.correct/5)/Math.max(T.elapsed/60,1/60));
+  $lsWpm.textContent=wpm;
+  if(T.mode==='words') $lsTimer.textContent=Math.max(0,T.wordCount-T.curWord);
+}
+
+function finishTypingTest() {
+  const T=APP.T; clearInterval(T.timer); T.finished=true;
+  $cr.classList.add('blink'); $inp.blur();
+  const mins=T.elapsed/60||T.timeLimit/60;
+  const total=T.correct+T.incorrect+T.extra;
+  const wpm=Math.round((T.correct/5)/Math.max(mins,.01));
+  const raw=Math.round(((T.correct+T.incorrect)/5)/Math.max(mins,.01));
+  const acc=total>0?Math.round((T.correct/(T.correct+T.incorrect))*100):100;
+
+  document.getElementById('r-wpm').textContent=wpm;
+  document.getElementById('r-acc').textContent=acc+'%';
+  document.getElementById('r-raw').textContent=raw;
+  document.getElementById('r-chars').textContent=`${T.correct}/${T.incorrect}/${T.extra}`;
+  document.getElementById('r-time').textContent=T.elapsed+'s';
+  document.getElementById('r-lang').textContent=T.lang==='kh'?'ខ្មែរ':'english';
+
+  $tsec.style.display='none'; $bbar.style.display='none';
+  $ls.classList.add('hidden'); $results.classList.add('show');
+
+  // Save to history
+  APP.history.unshift({wpm,acc,raw,mode:T.mode+' '+( T.mode==='time'?T.timeLimit+'s':T.wordCount+'w'),lang:T.lang,time:Date.now()});
+  if(APP.history.length>50) APP.history.pop();
+  updateBadges(wpm,acc);
+  saveProgress();
+  drawWpmChart();
+}
+
+function drawWpmChart() {
+  const canvas=document.getElementById('wpm-chart');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  const w=canvas.offsetWidth; const h=canvas.offsetHeight;
+  canvas.width=w*dpr; canvas.height=h*dpr; ctx.scale(dpr,dpr);
+  const data=APP.T.wpmHistory; if(data.length<2) return;
+  const maxW=Math.max(...data.map(d=>d.wpm),1);
+  const mc=getComputedStyle(document.documentElement).getPropertyValue('--main').trim();
+  ctx.clearRect(0,0,w,h);
+  ctx.beginPath(); ctx.strokeStyle=mc; ctx.lineWidth=2; ctx.lineJoin='round';
+  data.forEach((d,i)=>{
+    const x=(i/(data.length-1))*w, y=h-(d.wpm/maxW)*h*.85-h*.07;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  // fill
+  ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
+  const g=ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'rgba(226,183,20,0.25)'); g.addColorStop(1,'rgba(226,183,20,0)');
+  ctx.fillStyle=g; ctx.fill();
+  data.forEach((d,i)=>{
+    const x=(i/(data.length-1))*w, y=h-(d.wpm/maxW)*h*.85-h*.07;
+    ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2); ctx.fillStyle=mc; ctx.fill();
+  });
+}
+
+function resetTypingTest() {
+  const T=APP.T; clearInterval(T.timer);
+  Object.assign(T,{words:[],wordEls:[],letterEls:[],curWord:0,curLetter:0,correct:0,incorrect:0,extra:0,started:false,finished:false,timer:null,elapsed:0,wpmHistory:[]});
+  T.timeLeft=T.timeLimit;
+  $lsWpm.textContent='0'; $lsTimer.textContent=T.mode==='time'?T.timeLimit:T.wordCount;
+  $ls.classList.add('hidden'); $cr.classList.add('blink');
+  $tsec.style.display=''; $bbar.style.display='';
+  $results.classList.remove('show'); $inp.value='';
+  T.words=genWords(T.mode==='time'?120:T.wordCount);
+  renderTypingWords(); focusTyping();
+}
+
+function focusTyping(){ $inp.focus({preventScroll:true}); }
+document.getElementById('wwrap').addEventListener('click',()=>{focusTyping();$ovr.className='';});
+document.addEventListener('keydown',e=>{
+  if(APP.page==='typing'&&!APP.T.finished&&e.key!=='Tab'&&e.key!=='Escape'){
+    if(document.activeElement!==$inp) focusTyping();
+  }
+});
+$inp.addEventListener('focus',()=>{$cr.classList.remove('blink');});
+$inp.addEventListener('blur',()=>{if(!APP.T.started)$cr.classList.add('blink');});
+
+// toolbar
+document.querySelectorAll('.tbb').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const g=btn.dataset.g,v=btn.dataset.v;
+    document.querySelectorAll(`[data-g="${g}"]`).forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    if(g==='lang') APP.T.lang=v;
+    if(g==='mode'){
+      APP.T.mode=v;
+      document.getElementById('tg-time').style.display=v==='time'?'':'none';
+      document.getElementById('tg-words').style.display=v==='words'?'':'none';
+    }
+    if(g==='time') APP.T.timeLimit=parseInt(v);
+    if(g==='wc') APP.T.wordCount=parseInt(v);
+    resetTypingTest(); showNotif(btn.textContent.trim());
+  });
+});
+document.getElementById('btn-restart').addEventListener('click',resetTypingTest);
+document.getElementById('btn-again').addEventListener('click',resetTypingTest);
+window.addEventListener('resize',()=>moveCaret(true));
+
+// ═══════════════════════════════════════════════════════════
+// LESSONS ENGINE
+// ═══════════════════════════════════════════════════════════
+let lessonsLang='en';
+
+document.querySelectorAll('.ls-pill').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.ls-pill').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    lessonsLang=btn.dataset.ll;
+    renderLessons();
+  });
+});
+
+function renderLessons() {
+  const container=document.getElementById('lessons-content');
+  const data=LESSONS[lessonsLang];
+  const allLessons=data.flatMap(s=>s.lessons);
+  const done=allLessons.filter(l=>APP.progress[l.id]?.done).length;
+  document.getElementById('lessons-progress-bar').style.width=(done/allLessons.length*100)+'%';
+  document.getElementById('lessons-progress-text').textContent=`${done} / ${allLessons.length} lessons completed`;
+  document.getElementById('lessons-progress-pct').textContent=Math.round(done/allLessons.length*100)+'%';
+
+  container.innerHTML='';
+  data.forEach((sec,si)=>{
+    const prev=si>0?data[si-1].lessons:[];
+    const prevDone=prev.every(l=>APP.progress[l.id]?.done);
+    const secUnlocked=si===0||prevDone;
+
+    const secEl=document.createElement('div'); secEl.className='lesson-section';
+    const titleEl=document.createElement('div'); titleEl.className='section-title';
+    titleEl.innerHTML=`${sec.section}`;
+    secEl.appendChild(titleEl);
+
+    const grid=document.createElement('div'); grid.className='lessons-grid';
+
+    sec.lessons.forEach((lesson,li)=>{
+      const prevLesson=li>0?sec.lessons[li-1]:null;
+      const prevLessonDone=!prevLesson||APP.progress[prevLesson.id]?.done;
+      const unlocked=secUnlocked&&prevLessonDone;
+      const prog=APP.progress[lesson.id];
+      const isDone=prog?.done;
+      const stars=prog?.stars||0;
+
+      const card=document.createElement('div');
+      card.className='lesson-card'+(isDone?' completed':'')+(unlocked?'':' locked');
+      card.innerHTML=`
+        <div class="lc-icon">${lesson.icon}</div>
+        <div class="lc-title">${lesson.title}</div>
+        <div class="lc-desc">${lesson.desc}</div>
+        <div class="lc-meta">
+          <span class="lc-badge ${lesson.diff}">${lesson.diff}</span>
+          <span class="lc-stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</span>
+        </div>
+        ${unlocked?'':'<div class="lc-lock">🔒</div>'}
+      `;
+      if(unlocked){
+        card.addEventListener('click',()=>openLesson(lesson));
+      }
+      grid.appendChild(card);
+    });
+    secEl.appendChild(grid);
+    container.appendChild(secEl);
+  });
+}
+
+function openLesson(lesson) {
+  APP.L.currentLesson=lesson;
+  APP.L.currentStep=0;
+  showPage('lesson-detail');
+  document.querySelector('.nav-tab[data-page="lessons"]')?.classList.add('active');
+  renderLessonDetail();
+}
+
+function renderLessonDetail() {
+  const L=APP.L, lesson=L.currentLesson;
+  document.getElementById('ld-title').textContent=lesson.title;
+  document.getElementById('ld-subtitle').textContent=lesson.desc+' — Step '+(L.currentStep+1)+' of '+lesson.steps.length;
+
+  // steps dots
+  const si=document.getElementById('step-indicator');
+  si.innerHTML='';
+  lesson.steps.forEach((_,i)=>{
+    const dot=document.createElement('div');
+    dot.className='step-dot'+(i<L.currentStep?' done':i===L.currentStep?' current':'');
+    si.appendChild(dot);
+  });
+
+  // keyboard
+  buildKeyboard(lesson.keys||[]);
+  document.getElementById('kb-hint-text').textContent=
+    lesson.keys?.length?`keys: ${lesson.keys.join(' ')} — highlighted in yellow`:'type the text below';
+
+  renderLessonStep();
+}
+
+function renderLessonStep() {
+  const L=APP.L, step=L.currentLesson.steps[L.currentStep];
+  if(!step) return;
+
+  document.getElementById('ex-instruction').innerHTML=
+    `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="color:var(--main);flex-shrink:0;"><path d="M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z"/></svg>`+
+    step.instruction;
+
+  // key highlight boxes
+  const kh=document.getElementById('key-highlight');
+  kh.innerHTML='';
+  if(L.currentLesson.keys?.length){
+    L.currentLesson.keys.forEach(k=>{
+      const el=document.createElement('div');
+      el.className='kh-key highlight';
+      el.textContent=k;
+      kh.appendChild(el);
+    });
+  }
+
+  // reset lesson state
+  L.lessonPos=0; L.lesCorrect=0; L.lesErrors=0;
+  L.lesStartTime=0; L.lesElapsed=0;
+  clearInterval(L.lesTimer);
+
+  document.getElementById('les-acc').textContent='100%';
+  document.getElementById('les-wpm').textContent='0';
+  document.getElementById('les-prog').textContent='0%';
+  document.getElementById('les-complete').className='les-complete';
+  document.getElementById('les-text-wrap').style.display='';
+
+  renderLessonText(step.chars);
+  attachLessonInput();
+}
+
+function renderLessonText(text) {
+  const L=APP.L;
+  const lesTextEl=document.getElementById('les-text');
+  const isKh=L.currentLesson.id?.startsWith('kh');
+  lesTextEl.className='les-text'+(isKh?' kh-text':'');
+  lesTextEl.innerHTML='';
+
+  L._lesChars=[...text];
+  L._lesCharEls=[];
+  L._lesChars.forEach((ch,i)=>{
+    const span=document.createElement('span');
+    span.className='les-char'+(i===0?' current':'');
+    span.textContent=ch;
+    lesTextEl.appendChild(span);
+    L._lesCharEls[i]=span;
+  });
+  positionLesCaret(0);
+  document.getElementById('les-caret').className='blink';
+}
+
+function positionLesCaret(pos) {
+  const L=APP.L;
+  const caretEl=document.getElementById('les-caret');
+  const el=L._lesCharEls?.[pos]||L._lesCharEls?.[L._lesChars.length-1];
+  if(!el){caretEl.style.display='none';return;}
+  const wrap=document.getElementById('les-text-wrap');
+  const wr=wrap.getBoundingClientRect(), er=el.getBoundingClientRect();
+  caretEl.style.left=(er.left-wr.left)+(pos>=L._lesChars.length?er.width:0)+'px';
+  caretEl.style.top=(er.top-wr.top)+'px';
+  caretEl.style.height=er.height*.82+'px';
+  caretEl.style.display='';
+}
+
+let _lesInputHandler=null;
+let _lesKeydownHandler=null;
+
+function attachLessonInput() {
+  const wrap=document.getElementById('les-text-wrap');
+
+  // Remove old listeners
+  if(_lesInputHandler) document.removeEventListener('keydown',_lesKeydownHandler);
+
+  _lesKeydownHandler=(e)=>{
+    if(APP.page!=='lesson-detail') return;
+    if(e.key==='Tab'||e.key==='Escape'){e.preventDefault();return;}
+    if(e.key==='Backspace'){e.preventDefault();lessonBackspace();return;}
+    if(e.key.length===1){
+      e.preventDefault();
+      lessonType(e.key);
+    }
+  };
+  document.addEventListener('keydown',_lesKeydownHandler);
+  wrap.addEventListener('click',()=>{/* focus handled globally */});
+}
+
+function lessonType(ch) {
+  const L=APP.L;
+  const pos=L.lessonPos;
+  if(pos>=L._lesChars.length) return;
+
+  if(!L.lesStartTime){
+    L.lesStartTime=Date.now();
+    L.lesTimer=setInterval(()=>{
+      L.lesElapsed++;
+      updateLessonStats();
+    },1000);
+  }
+
+  const expected=L._lesChars[pos];
+  const el=L._lesCharEls[pos];
+
+  pressKey(ch); // animate keyboard
+
+  if(ch===expected){
+    el.className='les-char correct';
+    L.lesCorrect++;
+  } else {
+    el.className='les-char incorrect';
+    L.lesErrors++;
+    // shake effect
+    document.getElementById('les-text-wrap').style.animation='none';
+    requestAnimationFrame(()=>{
+      document.getElementById('les-text-wrap').style.animation='';
+    });
+  }
+
+  L.lessonPos++;
+  if(L._lesCharEls[L.lessonPos]) L._lesCharEls[L.lessonPos].className='les-char current';
+  positionLesCaret(L.lessonPos);
+  updateLessonStats();
+
+  if(L.lessonPos>=L._lesChars.length){
+    setTimeout(()=>completeLessonStep(),300);
+  }
+}
+
+function lessonBackspace() {
+  const L=APP.L;
+  if(L.lessonPos<=0) return;
+  L.lessonPos--;
+  const el=L._lesCharEls[L.lessonPos];
+  if(el){
+    if(el.classList.contains('correct')) L.lesCorrect--;
+    else if(el.classList.contains('incorrect')) L.lesErrors--;
+    el.className='les-char current';
+  }
+  if(L._lesCharEls[L.lessonPos+1]) L._lesCharEls[L.lessonPos+1].className='les-char';
+  positionLesCaret(L.lessonPos);
+  updateLessonStats();
+}
+
+function updateLessonStats() {
+  const L=APP.L;
+  const total=L.lesCorrect+L.lesErrors;
+  const acc=total>0?Math.round(L.lesCorrect/total*100):100;
+  const mins=Math.max(L.lesElapsed/60,1/60);
+  const wpm=Math.round((L.lesCorrect/5)/mins);
+  const prog=Math.round(L.lessonPos/L._lesChars.length*100);
+  document.getElementById('les-acc').textContent=acc+'%';
+  document.getElementById('les-wpm').textContent=wpm;
+  document.getElementById('les-prog').textContent=prog+'%';
+}
+
+function completeLessonStep() {
+  const L=APP.L;
+  clearInterval(L.lesTimer);
+  document.getElementById('les-caret').style.display='none';
+
+  const total=L.lesCorrect+L.lesErrors;
+  const acc=total>0?Math.round(L.lesCorrect/total*100):100;
+  const mins=Math.max(L.lesElapsed/60,1/60);
+  const wpm=Math.round((L.lesCorrect/5)/mins);
+
+  const isLastStep=L.currentStep>=L.currentLesson.steps.length-1;
+  const stars=acc>=95?3:acc>=80?2:1;
+
+  document.getElementById('les-text-wrap').style.display='none';
+  const comp=document.getElementById('les-complete');
+  comp.className='les-complete show';
+  document.getElementById('les-complete-title').textContent=
+    isLastStep?'Lesson Complete! 🎉':'Step Complete!';
+  document.getElementById('les-stars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  document.getElementById('les-complete-desc').textContent=
+    `${wpm} WPM · ${acc}% accuracy${isLastStep?' — Great job!':' — Ready for next step?'}`;
+  document.getElementById('les-caret').className='blink';
+
+  const nextBtn=document.getElementById('les-next-btn');
+  if(isLastStep){
+    nextBtn.textContent='Back to Lessons ✓';
+    // save progress
+    const prev=APP.progress[L.currentLesson.id]||{};
+    APP.progress[L.currentLesson.id]={done:true,stars:Math.max(stars,prev.stars||0),wpm,acc};
+    saveProgress();
+    nextBtn.onclick=()=>{ showPage('lessons'); };
+  } else {
+    nextBtn.textContent='Next Step →';
+    nextBtn.onclick=()=>{
+      L.currentStep++;
+      renderLessonDetail();
+    };
+  }
+  document.getElementById('les-retry-btn').onclick=()=>{renderLessonStep();};
+}
+
+document.getElementById('back-to-lessons').addEventListener('click',()=>{
+  clearInterval(APP.L.lesTimer);
+  if(_lesKeydownHandler) document.removeEventListener('keydown',_lesKeydownHandler);
+  showPage('lessons');
+});
+
+// ═══════════════════════════════════════════════════════════
+// PROGRESS PAGE
+// ═══════════════════════════════════════════════════════════
+function renderProgress() {
+  // Summary stats
+  const hist=APP.history;
+  const tests=hist.length;
+  const avgWpm=tests?Math.round(hist.reduce((a,b)=>a+b.wpm,0)/tests):0;
+  const bestWpm=tests?Math.max(...hist.map(h=>h.wpm)):0;
+  const avgAcc=tests?Math.round(hist.reduce((a,b)=>a+b.acc,0)/tests):0;
+  const allLessons=[...LESSONS.en,...LESSONS.kh].flatMap(s=>s.lessons??s);
+  const flatLessons=Object.values(LESSONS).flatMap(lang=>lang.flatMap(s=>s.lessons));
+  const doneLessons=flatLessons.filter(l=>APP.progress[l.id]?.done).length;
+
+  document.getElementById('stats-cards').innerHTML=`
+    <div class="stat-card"><div class="sc-val">${bestWpm}</div><div class="sc-lbl">Best WPM</div><div class="sc-sub">all time</div></div>
+    <div class="stat-card"><div class="sc-val">${avgWpm}</div><div class="sc-lbl">Avg WPM</div><div class="sc-sub">last ${tests} tests</div></div>
+    <div class="stat-card"><div class="sc-val">${avgAcc}%</div><div class="sc-lbl">Avg Accuracy</div></div>
+    <div class="stat-card"><div class="sc-val">${tests}</div><div class="sc-lbl">Tests Done</div></div>
+    <div class="stat-card"><div class="sc-val">${doneLessons}</div><div class="sc-lbl">Lessons Done</div><div class="sc-sub">of ${flatLessons.length}</div></div>
+  `;
+
+  // History
+  const hl=document.getElementById('history-list');
+  hl.innerHTML='';
+  if(hist.length===0){
+    hl.innerHTML='<div style="color:var(--sub);font-size:.83rem;padding:12px 0;">No tests yet — go type something!</div>';
+  } else {
+    hist.slice(0,10).forEach(h=>{
+      const d=new Date(h.time);
+      const timeStr=d.toLocaleDateString()+' '+d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      hl.innerHTML+=`<div class="hist-item">
+        <div class="hi-wpm">${h.wpm}</div>
+        <div class="hi-acc">${h.acc}%</div>
+        <div class="hi-mode">${h.mode} · ${h.lang}</div>
+        <div class="hi-time">${timeStr}</div>
+      </div>`;
+    });
+  }
+
+  // Badges
+  renderBadges();
+}
+
+const BADGES = [
+  {id:'first_test', icon:'🎯', name:'First Test', desc:'Complete your first test'},
+  {id:'wpm_30',    icon:'🐢', name:'Speed 30',   desc:'Reach 30 WPM'},
+  {id:'wpm_50',    icon:'🐇', name:'Speed 50',   desc:'Reach 50 WPM'},
+  {id:'wpm_80',    icon:'⚡', name:'Speed 80',   desc:'Reach 80 WPM'},
+  {id:'wpm_100',   icon:'🚀', name:'Speed 100',  desc:'Reach 100 WPM'},
+  {id:'acc_95',    icon:'🎯', name:'Sharp Aim',   desc:'95%+ accuracy'},
+  {id:'acc_100',   icon:'💎', name:'Perfect',     desc:'100% accuracy'},
+  {id:'lesson_5',  icon:'📚', name:'Student',     desc:'Complete 5 lessons'},
+  {id:'lesson_all',icon:'🏆', name:'Graduate',    desc:'Complete all lessons'},
+  {id:'khmer',     icon:'🇰🇭', name:'Khmer Typist',desc:'Type in Khmer'},
+  {id:'streak_3',  icon:'🔥', name:'On Fire',     desc:'3 tests in a row'},
+  {id:'night_owl', icon:'🦉', name:'Night Owl',   desc:'Type after midnight'},
+];
+
+function updateBadges(wpm,acc) {
+  const p=APP.progress;
+  if(APP.history.length>=1) p['first_test']=true;
+  if(wpm>=30) p['wpm_30']=true;
+  if(wpm>=50) p['wpm_50']=true;
+  if(wpm>=80) p['wpm_80']=true;
+  if(wpm>=100) p['wpm_100']=true;
+  if(acc>=95) p['acc_95']=true;
+  if(acc>=100) p['acc_100']=true;
+  const flatLessons=Object.values(LESSONS).flatMap(lang=>lang.flatMap(s=>s.lessons));
+  const doneLessons=flatLessons.filter(l=>p[l.id]?.done).length;
+  if(doneLessons>=5) p['lesson_5']=true;
+  if(doneLessons>=flatLessons.length) p['lesson_all']=true;
+  if(APP.T.lang==='kh') p['khmer']=true;
+  if(APP.history.length>=3) p['streak_3']=true;
+  if(new Date().getHours()>=0&&new Date().getHours()<5) p['night_owl']=true;
+  saveProgress();
+}
+
+function renderBadges() {
+  const bg=document.getElementById('badges-grid');
+  bg.innerHTML='';
+  BADGES.forEach(b=>{
+    const earned=!!APP.progress[b.id];
+    bg.innerHTML+=`<div class="badge-card ${earned?'earned':''}">
+      <div class="badge-icon">${b.icon}</div>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-desc">${b.desc}</div>
+    </div>`;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════════════════
+document.getElementById('btn-theme').addEventListener('click',()=>{
+  APP.isDark=!APP.isDark;
+  document.body.classList.toggle('light',!APP.isDark);
+  showNotif(APP.isDark?'dark mode':'light mode');
+});
+
+// ═══════════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════════════
+let _nt;
+function showNotif(msg){
+  const el=document.getElementById('notif');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(_nt); _nt=setTimeout(()=>el.classList.remove('show'),1500);
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+resetTypingTest();
+</script>
+</body>
+</html>
